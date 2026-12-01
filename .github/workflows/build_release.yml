@@ -1,0 +1,68 @@
+name: Build Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: windows-x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Stage embedded Python 3.12 runtime
+        run: python scripts/bundle_runtime.py
+
+      - name: Verify staged runtime
+        shell: pwsh
+        run: |
+          & dist\MusicTools\music-tools.cmd --version
+          & dist\MusicTools\music-tools.cmd list --catalog dist\MusicTools\catalog.example.json
+
+      - name: Build Windows installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $ver = python -c "import music_tools_installer; print(music_tools_installer.__version__)"
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DMyAppVersion=$ver" installer\music_tools.iss
+          Copy-Item dist\Music-Tools-Setup.exe Music-Tools-Setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Music-Tools-Setup.exe
+          path: Music-Tools-Setup.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: Music-Tools-Setup.exe

@@ -70,4 +70,8 @@ Repo: https://github.com/russell-merrick/music-tools-installer
 
 ## Not in this folder yet
 
-Real app zips, a shared Python, ffmpeg, and a Setup.exe wrapper.
+Real app zips and ffmpeg.
+
+## Windows installer (Inno Setup)
+
+`scripts/bundle_runtime.py` stages `dist/MusicTools/` with an embedded Python 3.12 runtime, and `installer/music_tools.iss` compiles it into a per-user `Music-Tools-Setup.exe` (no Admin prompt, optional user PATH entry, Start Menu shortcut, and uninstaller). Pushing to `main` or tagging `v*` builds `Music-Tools-Setup.exe` automatically via `.github/workflows/build_release.yml`.
