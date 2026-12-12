@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **This repository has moved into [Hoardr](https://github.com/russell-merrick/hoardr)** — Browse, Reroll, and Resample now live together in one standalone desktop app with Windows and macOS installers.
+
 # music-tools-installer
 
 Launcher for Hoarder, Reroll, and Resampler. It reads a catalog, downloads one zip per app, checks the sha256, and swaps that app into place. Each app keeps its own version.
